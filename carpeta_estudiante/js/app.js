@@ -97,36 +97,63 @@ function evaluarRegistro(datos) {
   if (camposVacios) {
     return crearResultado(
       'error',
-      'Falta informacion en el registro.',
-      'El sistema detecto que falta algun dato, pero el mensaje aun puede ser mas claro.',
+      'Error: completar todos los campos.',
+      'El sistema detecto que falta informacion requerida y detuvo el registro para corregirlo.',
       false
     );
   }
 
   const cantidad = Number(datos.cantidad);
 
+  if (Number.isNaN(cantidad)) {
+    return crearResultado(
+      'error',
+      'Error: numero valido en cantidad.',
+      'El sistema exige que la cantidad sea un numero valido antes de continuar.',
+      false
+    );
+  }
+
   if (cantidad < 0) {
     return crearResultado(
       'error',
-      'La cantidad no puede ser negativa.',
-      'El sistema bloquea cantidades negativas porque no representan un registro valido.',
+      'Error: la cantidad no puede ser negativa.',
+      'El sistema rechaza valores negativos porque no representan una produccion valida.',
       false
+    );
+  }
+
+  if (cantidad === 0) {
+    return crearResultado(
+      'advertencia',
+      'Advertencia: la cantidad registrada es cero.',
+      'El sistema permite el registro, pero sugiere confirmar si el valor de cero es correcto.',
+      true
     );
   }
 
   if (cantidad > 50000) {
     return crearResultado(
       'advertencia',
-      'Dato alto. Revise el registro.',
-      'El sistema permite continuar, pero recomienda verificar la informacion.',
+      'Advertencia: cantidad inusualmente alta.',
+      'El sistema detecto un valor muy alto y recomienda revisar el registro.',
+      true
+    );
+  }
+
+  if (cantidad <= 3) {
+    return crearResultado(
+      'advertencia',
+      'Advertencia: produccion baja.',
+      'El sistema identifica cantidades pequeñas que conviene revisar.',
       true
     );
   }
 
   return crearResultado(
     'exito',
-    'Registro procesado.',
-    'El sistema acepto la informacion, pero el mensaje puede ser mas especifico.',
+    'Exito: Registro valido.',
+    'El sistema confirmo que el registro es valido y cumple los criterios esperados.',
     true
   );
 }
